@@ -1,0 +1,24 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Cache Python et pytest
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Secrets et clés API
+.env
+.env.*
+!.env.example
+
+# Données BOAMP téléchargées
+Data/
+
+# Fichiers locaux
+.vscode/
+
+
+# Données BOAMP
+Data/
+*.json
