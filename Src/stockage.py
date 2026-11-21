@@ -29,6 +29,9 @@ def donnee(id,data,date_du_jour):
 
 def historique_requete(requete_jour,date):
     nom = "C:/Documents/Projet/IAMinelis/Analyse_offre_marche_public/AI_Agentic_Tenders_scrapping_py/Data/Historique_requete/historique.txt"
-    f= open(nom,"a")
-    f.write(date + " : " + requete_jour + "\n")
-    f.close()
+    try:
+        f= open(nom,"a")
+        f.write(date + " : " + requete_jour + "\n")
+        f.close()
+    except:
+        print("Something went wrong when writing to the file")

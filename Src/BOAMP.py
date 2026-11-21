@@ -10,7 +10,8 @@ from datetime import date
 from openpyxl import load_workbook, Workbook
 import json
 from . import stockage as st
-
+import signal
+import time
 #____________________________________________________________
 #définition des variables
 #____________________________________________________________
@@ -56,8 +57,6 @@ def gestion_erreur(status_code):
         return "erreur inconnue"
 
     
-
-    
 #____________________________________________________________
 #Tri
 #____________________________________________________________
@@ -70,13 +69,13 @@ def recuperation_offre_date(date_du_jour):
     where = f"dateparution = date'{date_du_jour}'"
     params = {"where": where, "order_by": "idweb", "offset": offset}
     response_API = requests.get('https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=100',params) #commande get permet d'obtenir les offres du site
-
+    
     if(gestion_erreur(response_API.status_code) == "Ok"):
 
         offres_BOAMP = response_API.json() #stock les données BOAMP dans un dictionnaire
         liste_offre = offres_BOAMP["results"]
         nombre_offre_du_jour = offres_BOAMP["total_count"]
-    
+        
         while offset<nombre_offre_du_jour:
 
             params = {"where": where, "order_by": "idweb", "offset": offset}
@@ -99,5 +98,6 @@ def recuperation_offre_date(date_du_jour):
         return gestion_erreur(response_API.status_code)
 
     return "Bonne execution"
+
 
 
