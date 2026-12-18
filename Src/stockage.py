@@ -14,12 +14,12 @@ import os
 
 
 def donnee(id,data,date_du_jour):
-    nom_dossier = "C:/Documents/Projet/IAMinelis/Analyse_offre_marche_public/AI_Agentic_Tenders_scrapping_py/Data/Offres_BOAMP/" + date_du_jour
+    nom_dossier = "Data/Offres_BOAMP/" + date_du_jour
     if os.path.exists(nom_dossier):
-        nom = "C:/Documents/Projet/IAMinelis/Analyse_offre_marche_public/AI_Agentic_Tenders_scrapping_py/Data/Offres_BOAMP/" + date_du_jour + "/" + str(id)+".json"
+        nom = "Data/Offres_BOAMP/" + date_du_jour + "/" + str(id)+".json"
     else:
-        os.mkdir("C:/Documents/Projet/IAMinelis/Analyse_offre_marche_public/AI_Agentic_Tenders_scrapping_py/Data/Offres_BOAMP/" + date_du_jour)
-        nom = "C:/Documents/Projet/IAMinelis/Analyse_offre_marche_public/AI_Agentic_Tenders_scrapping_py/Data/Offres_BOAMP/" + date_du_jour + "/" + str(id)+".json"
+        os.mkdir("Data/Offres_BOAMP/" + date_du_jour)
+        nom = "Data/Offres_BOAMP/" + date_du_jour + "/" + str(id)+".json"
     with open(nom, 'w') as fichier:
         json.dump(data, fichier, indent=4)
 
@@ -33,5 +33,21 @@ def historique_requete(requete_jour,date):
         f= open(nom,"a")
         f.write(date + " : " + requete_jour + "\n")
         f.close()
-    except:
-        print("Something went wrong when writing to the file")
+    except OSError as erreur:
+        print(f"Something went wrong when writing to the file {erreur}")
+
+
+#____________________________________________________________
+#Stockage des données triées
+#____________________________________________________________
+
+
+def donnee_triee(id,data,date_du_jour):
+    nom_dossier = "Data/Offres_BOAMP_triee/" + date_du_jour
+    if os.path.exists(nom_dossier):
+        nom = "Data/Offres_BOAMP_triee/" + date_du_jour + "/" + str(id)+".json"
+    else:
+        os.mkdir("Data/Offres_BOAMP_triee/" + date_du_jour)
+        nom = "Data/Offres_BOAMP_triee/" + date_du_jour + "/" + str(id)+".json"
+    with open(nom, 'w') as fichier:
+        json.dump(data, fichier, indent=4)

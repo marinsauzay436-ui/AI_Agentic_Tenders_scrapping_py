@@ -10,14 +10,12 @@ from datetime import date
 from openpyxl import load_workbook, Workbook
 import json
 from . import stockage as st
-import signal
-import time
+
 #____________________________________________________________
 #définition des variables
 #____________________________________________________________
 
 offres_BOAMP = {}
-tabid = []
 offset = 0
 
 #____________________________________________________________
@@ -56,7 +54,7 @@ def gestion_erreur(status_code):
         print("erreur inconnue")
         return "erreur inconnue"
 
-    
+
 #____________________________________________________________
 #Tri
 #____________________________________________________________
@@ -66,36 +64,41 @@ def recuperation_offre_date(date_du_jour):
     print("debut recup offre")
     offset = 0
     compt = 0
+    tabid_set = set()
     where = f"dateparution = date'{date_du_jour}'"
-    params = {"where": where, "order_by": "idweb", "offset": offset}
-    response_API = requests.get('https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=100',params) #commande get permet d'obtenir les offres du site
-    
-    if(gestion_erreur(response_API.status_code) == "Ok"):
+    erreur = "Ok"
+    nombre_offre_du_jour = 1
 
-        offres_BOAMP = response_API.json() #stock les données BOAMP dans un dictionnaire
-        liste_offre = offres_BOAMP["results"]
-        nombre_offre_du_jour = offres_BOAMP["total_count"]
-        
-        while offset<nombre_offre_du_jour:
+    while offset<nombre_offre_du_jour:
 
-            params = {"where": where, "order_by": "idweb", "offset": offset}
-            response_API = requests.get('https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=100',params) #commande get permet d'obtenir les offres du site
+        params = {"where": where, "order_by": "idweb", "offset": offset}
+        response_API = requests.get('https://www.boamp.fr/api/explore/v2.1/catalog/datasets/boamp/records?limit=100',params,timeout=30) #commande get permet d'obtenir les offres du site
+        erreur = gestion_erreur(response_API.status_code)
+
+        if(erreur == "Ok"):
+
             offres_BOAMP = response_API.json() #stock les données BOAMP dans un dictionnaire
+            nombre_offre_du_jour = offres_BOAMP["total_count"]
             liste_offre = offres_BOAMP["results"]
             offset += 100
             print(offset)
+
             for i in range(len(liste_offre)):
       
                 offre = liste_offre[i]
                 id = offre["idweb"]
-                if id not in tabid:
-                    tabid.append(id)
-                    st.donnee(id,liste_offre,date_du_jour)
+
+                if id not in tabid_set:
+                    tabid_set.add(id)
+                    st.donnee(id,offre,date_du_jour)
+        else:
+
+            return erreur
+        
         if(nombre_offre_du_jour == 0):
+
             print("Pas d'offres aujourd'hui")
             return "Pas d'offres aujourd'hui"
-    else:
-        return gestion_erreur(response_API.status_code)
 
     return "Bonne execution"
 

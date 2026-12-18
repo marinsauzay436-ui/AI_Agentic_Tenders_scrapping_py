@@ -18,9 +18,18 @@ Pour faire sauter la sécurité:
 
 Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
 
+lancer le fichier main
+
+
+
 Pour mettre a jour git:
 
 git add .
 git commit -m "Mise à jour du projet"
 git push origin main
 git status
+
+
+Pour lancer le programme:
+
+python -m Src.main
